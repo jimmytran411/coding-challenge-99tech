@@ -1,0 +1,5 @@
+<svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+   <path d="M2 5a2 2 0 012-2h8a2 2 0 012 2v1H2V5z" fill="rgba(4,26,18,0.9)" />
+   <rect x="2" y="6" width="12" height="7" rx="1" fill="rgba(4,26,18,0.9)" />
+   <circle cx="11" cy="9.5" r="1.5" fill="#00e5aa" />
+</svg>
