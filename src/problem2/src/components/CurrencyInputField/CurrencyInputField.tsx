@@ -4,6 +4,7 @@ import clsx from 'clsx';
 import { useEffect, useState } from 'react';
 
 import { CURRENCY_META, formatBalance } from '../../currency';
+import { Icon } from '../Icon';
 import type { CurrencyInputFieldProps } from './CurrencyInputField.types';
 
 export function CurrencyInputField({
@@ -76,12 +77,12 @@ export function CurrencyInputField({
             value={currencyValue}
             onChange={(e) => handleCurrencyChange(e.target.value)}
           >
-            {options.map((option) => (
-              <option key={option} value={option}>
-                {CURRENCY_META[option]?.flag} {option}
+            {options.map(({ label, value }) => (
+              <option key={label} value={value}>
+                {CURRENCY_META[label]?.flag} {label}
                 {!readOnly
-                  ? ` — ${formatBalance(availableBalance, option)} avail.`
-                  : ` — ${CURRENCY_META[option]?.label}`}
+                  ? ` — ${formatBalance(value, label)} avail.`
+                  : ` — ${CURRENCY_META[label]?.label}`}
               </option>
             ))}
           </select>
@@ -92,15 +93,7 @@ export function CurrencyInputField({
           <div>
             {validationError && amount !== '' ? (
               <span className="error-text">
-                <svg fill="none" height="12" viewBox="0 0 12 12" width="12">
-                  <circle cx="6" cy="6" r="5.5" stroke="currentColor" />
-                  <path
-                    d="M6 4v3M6 8.5v.5"
-                    stroke="currentColor"
-                    strokeLinecap="round"
-                    strokeWidth="1.2"
-                  />
-                </svg>
+                <Icon iconName="error" />
                 {validationError}
               </span>
             ) : (

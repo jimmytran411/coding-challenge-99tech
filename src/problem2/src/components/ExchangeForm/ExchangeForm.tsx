@@ -5,13 +5,7 @@ import { useController, useForm, useWatch } from 'react-hook-form';
 
 import { useGetUserWallets, useUpdateUserWallet } from '@/queries/user.queries';
 
-import {
-  CURRENCY_META,
-  FALLBACK_RATES,
-  formatBalance,
-  formatRate,
-  SUPPORTED_TO_CURRENCIES,
-} from '../../currency';
+import { CURRENCY_META, FALLBACK_RATES, formatBalance, formatRate } from '../../currency';
 import { CurrencyInputField } from '../CurrencyInputField';
 import { Icon } from '../Icon';
 import type { ExchangeFormProps, ExchangeFormValues } from './ExchangeForm.types';
@@ -233,7 +227,7 @@ export function ExchangeForm({ onSuccess }: ExchangeFormProps) {
         inputAmount={amount}
         isValidNumber={isValidNumber}
         label="You Exchange"
-        options={wallets.map((w) => w.currency)}
+        options={wallets.map((w) => ({ label: w.currency, value: w.balance }))}
         selectedCurrency={fromCurrency}
         type="send"
         validationError={validationError}
@@ -256,12 +250,14 @@ export function ExchangeForm({ onSuccess }: ExchangeFormProps) {
         inputAmount={amount}
         isValidNumber={isValidNumber}
         label="You Receive"
-        options={SUPPORTED_TO_CURRENCIES.filter((c) => c !== fromCurrency)}
         placeholder="—"
         receiveAmount={receiveAmount}
         selectedCurrency={toCurrency}
         type="receive"
         validationError={null}
+        options={wallets
+          .filter((w) => w.currency !== fromCurrency)
+          .map((w) => ({ label: w.currency, value: w.balance }))}
         onAmountChange={() => undefined}
         onCurrencyChange={handleToChange}
       />
