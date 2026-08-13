@@ -2,10 +2,17 @@ import './_CurrencyInputField.css';
 
 import clsx from 'clsx';
 import { useEffect, useState } from 'react';
+import Select, { type SingleValue } from 'react-select';
 
 import { CURRENCY_META, formatBalance } from '../../currency';
 import { Icon } from '../Icon';
 import type { CurrencyInputFieldProps } from './CurrencyInputField.types';
+
+type CurrencySelectOption = {
+  label: string;
+  value: number;
+  currency: string;
+};
 
 export function CurrencyInputField({
   label,
@@ -40,14 +47,32 @@ export function CurrencyInputField({
       : ''
     : inputValue;
 
+  const selectOptions: CurrencySelectOption[] = options.map(({ label: optionLabel, value }) => ({
+    label: `${CURRENCY_META[optionLabel]?.flag ?? ''} ${optionLabel}${
+      !readOnly
+        ? ` — ${formatBalance(value, optionLabel)} avail.`
+        : ` — ${CURRENCY_META[optionLabel]?.label ?? optionLabel}`
+    }`,
+    value,
+    currency: optionLabel,
+  }));
+
+  const selectedOption =
+    selectOptions.find((option) => option.currency === selectedCurrency) ?? null;
+
   const handleAmountChange = (value: string) => {
     setInputValue(value);
     onAmountChange(value);
   };
 
-  const handleCurrencyChange = (value: string) => {
-    setCurrencyValue(value);
-    onCurrencyChange(value);
+  const handleCurrencyChange = (newValue: SingleValue<CurrencySelectOption>) => {
+    if (!newValue) {
+      return;
+    }
+
+    const selectedCurrencyCode = newValue.currency;
+    setCurrencyValue(selectedCurrencyCode);
+    onCurrencyChange(selectedCurrencyCode, newValue.value);
   };
 
   const currencyFieldClassName = clsx('currency-field', {
@@ -72,20 +97,15 @@ export function CurrencyInputField({
           onChange={readOnly ? undefined : (e) => handleAmountChange(e.target.value)}
         />
         <div className="currency-selector">
-          <select
+          <Select
             className="currency-select"
-            value={currencyValue}
-            onChange={(e) => handleCurrencyChange(e.target.value)}
-          >
-            {options.map(({ label, value }) => (
-              <option key={label} value={value}>
-                {CURRENCY_META[label]?.flag} {label}
-                {!readOnly
-                  ? ` — ${formatBalance(value, label)} avail.`
-                  : ` — ${CURRENCY_META[label]?.label}`}
-              </option>
-            ))}
-          </select>
+            classNamePrefix="currency-select"
+            isSearchable={false}
+            menuPortalTarget={document.body}
+            options={selectOptions}
+            value={selectedOption}
+            onChange={handleCurrencyChange}
+          />
         </div>
       </div>
       {!readOnly && (
