@@ -133,7 +133,6 @@ export function ExchangeForm({ onSuccess, wallets, onUpdateWallets }: ExchangeFo
 
     return () => {
       clearTimeout(timeoutId);
-      controller.abort();
     };
   }, [fromCurrency, toCurrency]);
 
