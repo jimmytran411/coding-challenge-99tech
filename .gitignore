@@ -5,9 +5,6 @@
 # Thumbnails
 ._*
 
-# Custom folder icons
-Icon
-
 
 # Volume root files
 .DocumentRevisions-V100
@@ -62,3 +59,4 @@ out/
 .yarn/unplugged
 .yarn/install-state.gz
 .pnp.*
+.pnpm-store
