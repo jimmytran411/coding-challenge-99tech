@@ -3,7 +3,13 @@ import './_ExchangeForm.css';
 import { useEffect, useState } from 'react';
 import { useController, useForm, useWatch } from 'react-hook-form';
 
-import { CURRENCY_META, FALLBACK_RATES, formatBalance, formatRate } from '../../currency';
+import {
+  CURRENCY_META,
+  FALLBACK_RATES,
+  formatBalance,
+  formatRate,
+  SUPPORTED_TO_CURRENCIES,
+} from '../../currency';
 import { CurrencyInputField } from '../CurrencyInputField';
 import { Icon } from '../Icon';
 import type { ExchangeFormProps, ExchangeFormValues } from './ExchangeForm.types';
@@ -251,9 +257,10 @@ export function ExchangeForm({ onSuccess, wallets, onUpdateWallets }: ExchangeFo
         selectedCurrency={toCurrency}
         type="receive"
         validationError={null}
-        options={wallets
-          .filter((w) => w.currency !== fromCurrency)
-          .map((w) => ({ label: w.currency, value: w.balance }))}
+        options={SUPPORTED_TO_CURRENCIES.filter((c) => c !== fromCurrency).map((c) => ({
+          label: c,
+          value: 0,
+        }))}
         onAmountChange={() => undefined}
         onCurrencyChange={handleToChange}
       />
