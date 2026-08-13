@@ -3,16 +3,12 @@ import './_ExchangeForm.css';
 import { useEffect, useState } from 'react';
 import { useController, useForm, useWatch } from 'react-hook-form';
 
-import { useGetUserWallets, useUpdateUserWallet } from '@/queries/user.queries';
-
 import { CURRENCY_META, FALLBACK_RATES, formatBalance, formatRate } from '../../currency';
 import { CurrencyInputField } from '../CurrencyInputField';
 import { Icon } from '../Icon';
 import type { ExchangeFormProps, ExchangeFormValues } from './ExchangeForm.types';
 
-export function ExchangeForm({ onSuccess }: ExchangeFormProps) {
-  const { data: wallets = [] } = useGetUserWallets();
-  const { mutate: updateWallet } = useUpdateUserWallet();
+export function ExchangeForm({ onSuccess, wallets, onUpdateWallets }: ExchangeFormProps) {
   const {
     control,
     trigger,
@@ -207,7 +203,7 @@ export function ExchangeForm({ onSuccess }: ExchangeFormProps) {
       });
     }
 
-    updateWallet(updatedWallets);
+    onUpdateWallets(updatedWallets);
 
     onSuccess({
       fromCurrency,

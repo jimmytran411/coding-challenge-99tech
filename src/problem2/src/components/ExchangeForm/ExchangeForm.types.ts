@@ -1,6 +1,8 @@
-import type { ExchangeSuccess } from '../../currency';
+import type { ExchangeSuccess, Wallet } from '../../currency';
 
 export interface ExchangeFormProps {
+  wallets: Wallet[];
+  onUpdateWallets: (wallets: Wallet[]) => void;
   onSuccess: (success: ExchangeSuccess) => void;
 }
 
