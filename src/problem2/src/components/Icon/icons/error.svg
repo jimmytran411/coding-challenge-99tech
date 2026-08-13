@@ -1,0 +1,9 @@
+ <svg fill="none" height="12" viewBox="0 0 12 12" width="12">
+   <circle cx="6" cy="6" r="5.5" stroke="currentColor" />
+   <path
+      d="M6 4v3M6 8.5v.5"
+      stroke="currentColor"
+      strokeLinecap="round"
+      strokeWidth="1.2"
+   />
+</svg>
