@@ -158,12 +158,14 @@ export function ExchangeForm({ onSuccess, wallets, onUpdateWallets }: ExchangeFo
     onAmountFieldChange(value);
   };
 
-  const handleFromChange = (value: string) => {
-    setValue('fromCurrency', value, { shouldDirty: true, shouldValidate: true });
+  const handleFromChange = (currency: string, balance: number) => {
+    void balance;
+    setValue('fromCurrency', currency, { shouldDirty: true, shouldValidate: true });
   };
 
-  const handleToChange = (value: string) => {
-    setValue('toCurrency', value, { shouldDirty: true, shouldValidate: true });
+  const handleToChange = (currency: string, balance: number) => {
+    void balance;
+    setValue('toCurrency', currency, { shouldDirty: true, shouldValidate: true });
   };
 
   const handleSwap = () => {
@@ -256,9 +258,9 @@ export function ExchangeForm({ onSuccess, wallets, onUpdateWallets }: ExchangeFo
         selectedCurrency={toCurrency}
         type="receive"
         validationError={null}
-        options={SUPPORTED_TO_CURRENCIES.filter((c) => c !== fromCurrency).map((c) => ({
+        options={SUPPORTED_TO_CURRENCIES.filter((c) => c !== fromCurrency).map((c, index) => ({
           label: c,
-          value: 0,
+          value: index + 1,
         }))}
         onAmountChange={() => undefined}
         onCurrencyChange={handleToChange}
