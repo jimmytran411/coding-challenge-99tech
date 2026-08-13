@@ -76,8 +76,9 @@ export const INITIAL_WALLETS: Wallet[] = [
 
 export function formatBalance(amount: number, currency: string): string {
   const decimals = CURRENCY_META[currency]?.decimals ?? 2;
+  const hasDecimal = amount % 1 > 0;
   return new Intl.NumberFormat('en-US', {
-    minimumFractionDigits: decimals,
+    minimumFractionDigits: hasDecimal ? decimals : 0,
     maximumFractionDigits: decimals,
   }).format(amount);
 }
