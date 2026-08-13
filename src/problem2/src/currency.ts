@@ -14,22 +14,9 @@ export interface ExchangeSuccess {
   newToBalance: number;
 }
 
-export interface CurrencyFieldProps {
+export interface SelectOption<T> {
   label: string;
-  type: 'receive' | 'send';
-  amount: string;
-  selectedCurrency: string;
-  availableBalance: number;
-  validationError: string | null;
-  options: string[];
-  onAmountChange: (value: string) => void;
-  onCurrencyChange: (value: string) => void;
-  readOnly?: boolean;
-  accent?: boolean;
-  placeholder?: string;
-  isValidNumber: boolean;
-  inputAmount: number;
-  receiveAmount?: number | null;
+  value: T;
 }
 
 export const CURRENCY_META: Record<string, { flag: string; label: string; decimals: number }> = {

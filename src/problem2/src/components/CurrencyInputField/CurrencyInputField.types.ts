@@ -1,5 +1,19 @@
-import type { CurrencyFieldProps } from '../../currency';
+import { SelectOption } from '@/currency';
 
-export interface CurrencyInputFieldProps extends CurrencyFieldProps {
-  className?: string;
+export interface CurrencyInputFieldProps {
+  label: string;
+  type: 'receive' | 'send';
+  amount: string;
+  selectedCurrency: string;
+  availableBalance: number;
+  validationError: string | null;
+  options: SelectOption<number>[];
+  onAmountChange: (value: string) => void;
+  onCurrencyChange: (value: string) => void;
+  readOnly?: boolean;
+  accent?: boolean;
+  placeholder?: string;
+  isValidNumber: boolean;
+  inputAmount: number;
+  receiveAmount?: number | null;
 }
