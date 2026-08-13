@@ -1,0 +1,146 @@
+.success-overlay {
+  padding: 32px;
+  text-align: center;
+  animation: success-appear 0.5s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.success-icon {
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  background: rgba(0, 229, 170, 0.1);
+  border: 2px solid var(--color-accent);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto 24px;
+  box-shadow: 0 0 40px rgba(0, 229, 170, 0.2);
+  animation: success-pop 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) 0.1s both;
+}
+
+.success-title {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 22px;
+  color: var(--color-text-primary);
+  margin-bottom: 6px;
+}
+
+.success-amount-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  margin: 20px 0;
+}
+
+.success-amount-card {
+  background: var(--color-card-raised);
+  border: 1px solid var(--color-border);
+  border-radius: 10px;
+  padding: 12px 20px;
+  text-align: center;
+}
+
+.success-amount-label {
+  font-size: 11px;
+  color: var(--color-text-muted);
+  margin-bottom: 4px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.success-amount-value {
+  font-family: var(--font-mono);
+  font-weight: 700;
+  font-size: 20px;
+}
+
+.success-amount-value-danger {
+  color: var(--color-danger);
+}
+
+.success-amount-value-accent {
+  color: var(--color-accent);
+}
+
+.success-amount-currency {
+  font-size: 12px;
+  color: var(--color-text-secondary);
+  margin-top: 2px;
+}
+
+.success-amount-arrow {
+  color: var(--color-accent);
+  font-size: 20px;
+}
+
+.success-balance-panel {
+  background: var(--color-card-raised);
+  border: 1px solid var(--color-border);
+  border-radius: 10px;
+  padding: 16px 20px;
+  margin-bottom: 24px;
+}
+
+.success-balance-heading {
+  font-size: 11px;
+  color: var(--color-text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  margin-bottom: 12px;
+  text-align: left;
+}
+
+.success-balance-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.success-balance-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.success-balance-label {
+  font-size: 13px;
+  color: var(--color-text-secondary);
+}
+
+.success-balance-value {
+  font-family: var(--font-mono);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.success-balance-value-primary {
+  color: var(--color-text-primary);
+}
+
+.success-balance-value-accent {
+  color: var(--color-accent);
+}
+
+@keyframes success-appear {
+  from {
+    opacity: 0;
+    transform: scale(0.95) translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+@keyframes success-pop {
+  from {
+    transform: scale(0);
+    opacity: 0;
+  }
+  to {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
