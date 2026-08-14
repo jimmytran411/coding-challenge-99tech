@@ -9,7 +9,7 @@ export interface CurrencyInputFieldProps {
   validationError: string | null;
   options: SelectOption<number>[];
   onAmountChange: (value: string) => void;
-  onCurrencyChange: (value: string) => void;
+  onCurrencyChange: (currency: string, balance: number) => void;
   readOnly?: boolean;
   accent?: boolean;
   placeholder?: string;

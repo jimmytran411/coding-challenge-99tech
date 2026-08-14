@@ -41,20 +41,20 @@ File reviewed: `src/problem3/WalletPage.tsx`
 - Issue: `blockchain: any` disables type safety.
 - Suggested fix: Narrow to a string-based union, enum or at least `string`.
 
-### 8. `WalletBalance` interface is missing `blockchain` field used by logic
+### 7. `WalletBalance` interface is missing `blockchain` field used by logic
 
 - Location: `src/problem3/WalletPage.tsx:1-4`, usage at `src/problem3/WalletPage.tsx:35,44,45`
 - Issue: The code reads `balance.blockchain`, but `WalletBalance` does not define it.
 - Suggested fix: Add `blockchain` to the balance type or use the hook’s exported type directly if available.
 
-### 9. Using array index as React key
+### 8. Using array index as React key
 
 - Location: `src/problem3/WalletPage.tsx:71`
 - Issue: `key={index}` is unstable under list reorder/insert/remove.
 - Suggested fix: Use a stable key (e.g. blockchain+currency or a unique id from the balance object).
 
-### 10. Unused `children` from props
+### 9. Unused `children` from props
 
-- Location: `src/problem3/WalletPage.tsx:13`
+- Location: `src/problem3/WalletPage.tsx:12`
 - Issue: `children` is destructured but never rendered.
 - Suggested fix: Either render `{children}` intentionally or remove from destructuring.
