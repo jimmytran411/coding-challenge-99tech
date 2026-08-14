@@ -36,7 +36,33 @@ npm run dev
 npm run build
 npm run preview
 npm run lint
+npm run deploy:preview
+npm run deploy:prod
 ```
+
+## Deploy to Netlify
+
+This project includes Netlify deployment scripts and a committed Netlify config.
+
+One-time setup:
+
+```bash
+pnpm exec netlify login
+pnpm exec netlify link
+```
+
+Deploy commands:
+
+```bash
+pnpm deploy:preview
+pnpm deploy:prod
+```
+
+Notes:
+
+- `deploy:preview` creates a draft/preview deploy.
+- `deploy:prod` publishes the latest build to production.
+- Netlify uses `netlify.toml` with `dist` as the publish directory.
 
 ## Notes
 
