@@ -4,42 +4,42 @@
   backdrop-filter: blur(12px);
   position: sticky;
   top: 0;
-  z-index: 50;
+  z-index: var(--z-sticky);
 }
 
 .app-header-inner {
   max-width: 1180px;
   margin: 0 auto;
-  padding: 0 24px;
+  padding: 0 var(--space-5xl);
   min-height: 68px;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 24px;
+  gap: var(--space-5xl);
 }
 
 .app-brand {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: var(--space-lg);
 }
 
 .app-brand-mark {
   width: 32px;
   height: 32px;
-  border-radius: 8px;
-  background: linear-gradient(135deg, #00e5aa, #00b87a);
+  border-radius: var(--radius-sm);
+  background: var(--gradient-brand);
   display: flex;
   align-items: center;
   justify-content: center;
-  box-shadow: 0 0 16px rgba(0, 229, 170, 0.35);
+  box-shadow: var(--shadow-accent-md);
 }
 
 .app-brand-name {
   font-family: var(--font-display);
-  font-weight: 800;
-  font-size: 18px;
-  letter-spacing: -0.02em;
+  font-weight: var(--font-weight-extrabold);
+  font-size: var(--font-size-lg);
+  letter-spacing: var(--tracking-tight-sm);
   color: var(--color-text-primary);
 }
 
@@ -49,37 +49,37 @@
 
 .app-nav {
   display: flex;
-  gap: 4px;
+  gap: var(--space-xs);
 }
 
 .app-user-card {
-  margin: 12px 0;
+  margin: var(--space-xl) 0;
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: var(--space-lg);
   background: var(--color-card);
   border: 1px solid var(--color-border);
-  border-radius: 12px;
-  padding: 8px 14px 8px 10px;
+  border-radius: var(--radius-lg);
+  padding: var(--space-md) var(--space-2xl) var(--space-md) var(--space-lg);
   position: relative;
 }
 
 .app-user-avatar {
   width: 30px;
   height: 30px;
-  border-radius: 50%;
-  background: linear-gradient(135deg, #6366f1, #8b5cf6);
-  font-size: 11px;
-  font-weight: 700;
+  border-radius: var(--radius-full);
+  background: var(--gradient-avatar);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-bold);
   display: flex;
   align-items: center;
   justify-content: center;
-  color: #fff;
+  color: var(--color-white);
   flex-shrink: 0;
 }
 
 .app-user-name {
-  font-size: 12px;
-  font-weight: 600;
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
   color: var(--color-text-primary);
 }
