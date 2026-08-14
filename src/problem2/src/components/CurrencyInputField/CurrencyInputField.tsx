@@ -1,7 +1,6 @@
 import './_CurrencyInputField.css';
 
 import clsx from 'clsx';
-import { useEffect, useState } from 'react';
 import Select, { type SingleValue } from 'react-select';
 
 import { CURRENCY_META, formatBalance } from '../../currency';
@@ -30,22 +29,11 @@ export function CurrencyInputField({
   inputAmount,
   receiveAmount,
 }: CurrencyInputFieldProps) {
-  const [inputValue, setInputValue] = useState(amount);
-  const [currencyValue, setCurrencyValue] = useState(selectedCurrency);
-
-  useEffect(() => {
-    setInputValue(amount);
-  }, [amount]);
-
-  useEffect(() => {
-    setCurrencyValue(selectedCurrency);
-  }, [selectedCurrency]);
-
   const displayValue = readOnly
     ? receiveAmount != null && isValidNumber && inputAmount > 0
-      ? formatBalance(receiveAmount, currencyValue)
+      ? formatBalance(receiveAmount, selectedCurrency)
       : ''
-    : inputValue;
+    : amount;
 
   const selectOptions: CurrencySelectOption[] = options.map(({ label: optionLabel, value }) => ({
     label: `${CURRENCY_META[optionLabel]?.flag ?? ''} ${optionLabel}${
@@ -61,7 +49,6 @@ export function CurrencyInputField({
     selectOptions.find((option) => option.currency === selectedCurrency) ?? null;
 
   const handleAmountChange = (value: string) => {
-    setInputValue(value);
     onAmountChange(value);
   };
 
@@ -70,9 +57,7 @@ export function CurrencyInputField({
       return;
     }
 
-    const selectedCurrencyCode = newValue.currency;
-    setCurrencyValue(selectedCurrencyCode);
-    onCurrencyChange(selectedCurrencyCode, newValue.value);
+    onCurrencyChange(newValue.currency);
   };
 
   const currencyFieldClassName = clsx('currency-field', {
@@ -120,7 +105,7 @@ export function CurrencyInputField({
               <span className="available-text">
                 Available:{' '}
                 <span className="available-value">
-                  {formatBalance(availableBalance, currencyValue)} {currencyValue}
+                  {formatBalance(availableBalance, selectedCurrency)} {selectedCurrency}
                 </span>
               </span>
             )}

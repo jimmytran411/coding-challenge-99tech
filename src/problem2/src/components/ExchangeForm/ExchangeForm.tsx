@@ -1,15 +1,11 @@
 import './_ExchangeForm.css';
 
-import { useEffect, useState } from 'react';
+import { useEffect } from 'react';
 import { useController, useForm, useWatch } from 'react-hook-form';
 
-import {
-  CURRENCY_META,
-  FALLBACK_RATES,
-  formatBalance,
-  formatRate,
-  SUPPORTED_TO_CURRENCIES,
-} from '../../currency';
+import { formatBalance, formatRate, SUPPORTED_TO_CURRENCIES } from '../../currency';
+import { applyExchange } from '../../exchange';
+import { useExchangeRate } from '../../hooks/useExchangeRate';
 import { CurrencyInputField } from '../CurrencyInputField';
 import { Icon } from '../Icon';
 import type { ExchangeFormProps, ExchangeFormValues } from './ExchangeForm.types';
@@ -64,77 +60,12 @@ export function ExchangeForm({ onSuccess, wallets, onUpdateWallets }: ExchangeFo
     },
   });
   const amountStr = amountValue ?? '';
-  const [rate, setRate] = useState<number | null>(null);
-  const [rateLoading, setRateLoading] = useState(false);
-  const [rateError, setRateError] = useState(false);
+  const { rate, rateLoading, rateError } = useExchangeRate(fromCurrency, toCurrency);
 
   const fromWallet = wallets.find((w) => w.currency === fromCurrency);
   const availableBalance = fromWallet?.balance ?? 0;
 
   const validationError = errors.amount?.message ?? null;
-
-  useEffect(() => {
-    if (fromCurrency === toCurrency) {
-      setRate(null);
-      setRateError(false);
-      setRateLoading(false);
-      return;
-    }
-
-    const controller = new AbortController();
-    const timeoutId = setTimeout(() => controller.abort(), 5000);
-
-    const run = async () => {
-      setRateLoading(true);
-      setRateError(false);
-
-      try {
-        const res = await fetch(
-          `https://api.frankfurter.dev/v2/latest?base=${fromCurrency}&symbols=${toCurrency}`,
-          {
-            signal: controller.signal,
-          }
-        );
-
-        if (!res.ok) throw new Error('API error');
-        const data = await res.json();
-        const fetched = data.rates?.[toCurrency];
-
-        if (fetched) {
-          setRate(fetched);
-        } else {
-          throw new Error('No rate');
-        }
-      } catch (error) {
-        if ((error as Error).name === 'AbortError') {
-          return;
-        }
-
-        const key = `${fromCurrency}/${toCurrency}`;
-        const revKey = `${toCurrency}/${fromCurrency}`;
-
-        if (FALLBACK_RATES[key]) {
-          setRate(FALLBACK_RATES[key]);
-        } else if (FALLBACK_RATES[revKey]) {
-          setRate(1 / FALLBACK_RATES[revKey]);
-        } else {
-          setRate(null);
-          setRateError(true);
-        }
-      } finally {
-        clearTimeout(timeoutId);
-        if (!controller.signal.aborted) {
-          setRateLoading(false);
-        }
-      }
-    };
-
-    run();
-
-    return () => {
-      clearTimeout(timeoutId);
-    };
-  }, [fromCurrency, toCurrency]);
 
   const amount = parseFloat(amountStr || '0');
   const isValidNumber = amountStr !== '' && !isNaN(amount) && isFinite(amount);
@@ -158,13 +89,11 @@ export function ExchangeForm({ onSuccess, wallets, onUpdateWallets }: ExchangeFo
     onAmountFieldChange(value);
   };
 
-  const handleFromChange = (currency: string, balance: number) => {
-    void balance;
+  const handleFromChange = (currency: string) => {
     setValue('fromCurrency', currency, { shouldDirty: true, shouldValidate: true });
   };
 
-  const handleToChange = (currency: string, balance: number) => {
-    void balance;
+  const handleToChange = (currency: string) => {
     setValue('toCurrency', currency, { shouldDirty: true, shouldValidate: true });
   };
 
@@ -173,53 +102,76 @@ export function ExchangeForm({ onSuccess, wallets, onUpdateWallets }: ExchangeFo
     setValue('toCurrency', fromCurrency, { shouldDirty: true, shouldValidate: true });
   };
 
+  const receiveCurrencyOptions = SUPPORTED_TO_CURRENCIES.filter((currency) => currency !== fromCurrency).map(
+    (currency) => ({
+      label: currency,
+      value: currency,
+    })
+  );
+
+  const summaryRows = [
+    {
+      label: 'Exchange Rate',
+      content:
+        rateLoading ? (
+          <div className="summary-inline">
+            <span className="spinner" />
+            <span className="summary-meta-text">Fetching rate…</span>
+          </div>
+        ) : rateError ? (
+          <span className="summary-meta-text danger-text">Rate unavailable</span>
+        ) : rate != null ? (
+          <span className="rate-pill">
+            <svg fill="none" height="10" viewBox="0 0 10 10" width="10">
+              <circle cx="5" cy="5" r="4" stroke="currentColor" strokeWidth="1" />
+              <path
+                d="M5 3v2l1.5 1"
+                stroke="currentColor"
+                strokeLinecap="round"
+                strokeWidth="1"
+              />
+            </svg>
+            1 {fromCurrency} = {formatRate(rate, toCurrency)} {toCurrency}
+          </span>
+        ) : null,
+    },
+    {
+      label: 'Exchange Fee',
+      value: `0.00 ${fromCurrency}`,
+      accent: true,
+    },
+    {
+      label: 'You Exchange',
+      value:
+        isValidNumber && amount > 0 ? `${formatBalance(amount, fromCurrency)} ${fromCurrency}` : '—',
+      primary: true,
+    },
+    {
+      label: 'You Receive',
+      value:
+        receiveAmount != null && isValidNumber && amount > 0
+          ? `${formatBalance(receiveAmount, toCurrency)} ${toCurrency}`
+          : '—',
+      final: receiveAmount != null && isValidNumber && amount > 0,
+    },
+  ];
+
   const handleConfirm = handleSubmit(async ({ fromCurrency, toCurrency, amount: rawAmount }) => {
     if (!canConfirm || rate == null) return;
 
     const amount = Number(rawAmount);
     await new Promise((resolve) => setTimeout(resolve, 1400));
 
-    const received = amount * rate;
-    let newFromBalance = 0;
-    let newToBalance = 0;
-
-    const updatedWallets = wallets.map((w) => {
-      if (w.currency === fromCurrency) {
-        newFromBalance = parseFloat((w.balance - amount).toFixed(10));
-        return { ...w, balance: newFromBalance };
-      }
-
-      if (w.currency === toCurrency) {
-        const toDecimals = CURRENCY_META[toCurrency]?.decimals ?? 2;
-        newToBalance = parseFloat((w.balance + received).toFixed(toDecimals));
-        return { ...w, balance: newToBalance };
-      }
-
-      return w;
-    });
-
-    const walletToUpdate = updatedWallets.find((w) => w.currency === toCurrency);
-    if (!walletToUpdate) {
-      const toDecimals = CURRENCY_META[toCurrency]?.decimals ?? 2;
-      newToBalance = parseFloat(received.toFixed(toDecimals));
-      updatedWallets.push({
-        currency: toCurrency,
-        flag: CURRENCY_META[toCurrency]?.flag ?? '💱',
-        balance: newToBalance,
-        isNew: true,
-      });
-    }
-
-    onUpdateWallets(updatedWallets);
-
-    onSuccess({
+    const { updatedWallets, success } = applyExchange(
+      wallets,
       fromCurrency,
       toCurrency,
-      fromAmount: amount,
-      toAmount: received,
-      newFromBalance,
-      newToBalance,
-    });
+      amount,
+      rate
+    );
+
+    onUpdateWallets(updatedWallets);
+    onSuccess(success);
   });
 
   return (
@@ -253,15 +205,12 @@ export function ExchangeForm({ onSuccess, wallets, onUpdateWallets }: ExchangeFo
         inputAmount={amount}
         isValidNumber={isValidNumber}
         label="You Receive"
+        options={receiveCurrencyOptions}
         placeholder="—"
         receiveAmount={receiveAmount}
         selectedCurrency={toCurrency}
         type="receive"
         validationError={null}
-        options={SUPPORTED_TO_CURRENCIES.filter((c) => c !== fromCurrency).map((c, index) => ({
-          label: c,
-          value: index + 1,
-        }))}
         onAmountChange={() => undefined}
         onCurrencyChange={handleToChange}
       />
@@ -269,61 +218,32 @@ export function ExchangeForm({ onSuccess, wallets, onUpdateWallets }: ExchangeFo
       <div className="divider form-divider" />
 
       <div className="exchange-summary">
-        <div className="summary-row">
-          <span className="summary-label">Exchange Rate</span>
-          <div>
-            {rateLoading ? (
-              <div className="summary-inline">
-                <span className="spinner" />
-                <span className="summary-meta-text">Fetching rate…</span>
-              </div>
-            ) : rateError ? (
-              <span className="summary-meta-text danger-text">Rate unavailable</span>
-            ) : rate != null ? (
-              <span className="rate-pill">
-                <svg fill="none" height="10" viewBox="0 0 10 10" width="10">
-                  <circle cx="5" cy="5" r="4" stroke="currentColor" strokeWidth="1" />
-                  <path
-                    d="M5 3v2l1.5 1"
-                    stroke="currentColor"
-                    strokeLinecap="round"
-                    strokeWidth="1"
-                  />
-                </svg>
-                1 {fromCurrency} = {formatRate(rate, toCurrency)} {toCurrency}
-              </span>
-            ) : null}
-          </div>
-        </div>
-
-        <div className="summary-row">
-          <span className="summary-label">Exchange Fee</span>
-          <span className="summary-value summary-value-accent">0.00 {fromCurrency}</span>
-        </div>
-
-        <div className="summary-row">
-          <span className="summary-label">You Exchange</span>
-          <span className="summary-value summary-value-primary">
-            {isValidNumber && amount > 0
-              ? `${formatBalance(amount, fromCurrency)} ${fromCurrency}`
-              : '—'}
-          </span>
-        </div>
-
-        <div className="summary-row summary-row-receive">
-          <span className="summary-label">You Receive</span>
-          <span
-            className={
-              receiveAmount != null && isValidNumber && amount > 0
-                ? 'summary-value summary-value-final'
-                : 'summary-value summary-value-muted'
-            }
+        {summaryRows.map((row) => (
+          <div
+            key={row.label}
+            className={row.label === 'You Receive' ? 'summary-row summary-row-receive' : 'summary-row'}
           >
-            {receiveAmount != null && isValidNumber && amount > 0
-              ? `${formatBalance(receiveAmount, toCurrency)} ${toCurrency}`
-              : '—'}
-          </span>
-        </div>
+            <span className="summary-label">{row.label}</span>
+
+            {'content' in row ? (
+              <div>{row.content}</div>
+            ) : (
+              <span
+                className={
+                  row.label === 'Exchange Fee'
+                    ? 'summary-value summary-value-accent'
+                    : row.label === 'You Exchange'
+                      ? 'summary-value summary-value-primary'
+                      : row.final
+                        ? 'summary-value summary-value-final'
+                        : 'summary-value summary-value-muted'
+                }
+              >
+                {row.value}
+              </span>
+            )}
+          </div>
+        ))}
       </div>
 
       <button
